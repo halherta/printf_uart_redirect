@@ -10,9 +10,9 @@ void app_main(void){
     char ch = 'a';
     int  whole_num = 420000;
     float decimal_num = 123.4567;
-    printf ("Printf tutorial");
+    printf ("Printf tutorial\n");
     while(1){
-        printf("string: %s\r\nchar: %c\r\nint:  %d\r\nfloat: %3.3f\r\n", str,ch,whole_num,decimal_num);
+        printf("string: %s\nchar: %c\nint:  %d\nfloat: %3.3f\n", str,ch,whole_num,decimal_num);
         HAL_Delay(500);
     }
 
