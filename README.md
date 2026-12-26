@@ -2,6 +2,8 @@
 
 A CMake-based **STM32CubeMX** project for the **STM32G474xx** that demonstrates how to redirect `printf()` to a UART (serial port) using newlib/newlib-nano and the STM32 HAL.
 
+This is the sample project for the article [Redirecting printf to the serial port on the STM32 with Newlib-nano](https://hussamtalkstech.com/stm32_printf_newlib_nano/).
+
 It also demonstrates a clean way to **keep your own code separate from CubeMX-generated code**, so you can re-open the `.ioc` file, change peripherals, and regenerate without losing or fighting with your application logic.
 
 ---
@@ -140,7 +142,7 @@ printf_uart_redirect/
 ├── cmake/
 │   ├── gcc-arm-none-eabi.cmake   Toolchain file
 │   └── stm32cubemx/              CubeMX-generated CMake sources (regenerated)
-├── .settings/                    STM32CubeIDE / Eclipse settings
+├── .settings/                    STM32 VS Code extension settings
 ├── .vscode/                      VS Code configuration
 ├── .clangd                       clangd configuration
 ├── .mxproject                    CubeMX project metadata
@@ -190,7 +192,7 @@ Build output goes to `build/<preset>/` (for example `build/Debug/printf_uart_red
 3. Set the baud rate to match the UART configuration in the `.ioc` file (**8-N-1** unless you changed it).
 4. Reset the board. Output from `printf()` should appear in the terminal.
 
-> TODO: fill in the UART instance, TX/RX pins, and baud rate used by the `.ioc` file in this repository.
+This project uses **LPUART1** at **115200 baud, 8-N-1**, with TX on **PA2** and RX on **PA3**. On the Nucleo-G474RE, open the ST-LINK virtual COM port.
 
 ## Regenerating code with STM32CubeMX
 
@@ -226,9 +228,20 @@ Things to keep in mind:
 | Nothing printed | Wrong UART handle or COM port, baud-rate mismatch, or TX pin not routed to the debugger's virtual COM port. |
 | Output appears late or only after a newline | stdout is line-buffered. Terminate messages with `\n`, call `fflush(stdout)`, or disable buffering with `setvbuf(stdout, NULL, _IONBF, 0)`. |
 | `%f` prints blank or nothing | Confirm `-u _printf_float` is in the link options and that you are linking newlib-nano. |
-| `multiple definition of _write` | Both `retarget.c` and another file (for example a `syscalls.c`) define it. Keep only one definition. |
+| Each line starts where the previous one ended | The code sends `\n` without `\r`. Set the terminal to treat LF as CR+LF. |
+| `multiple definition of _write` | Two non-weak definitions exist. The one in `syscalls.c` is weak, so look for a second one elsewhere. |
 | Hang or garbled output when printing from an interrupt | `HAL_UART_Transmit()` is blocking and not re-entrant. Avoid `printf` in ISRs or use a buffered/DMA approach. |
 
 ## License
 
-No license file is included in the repository. The STM32 HAL and CMSIS code under `Drivers/` is subject to STMicroelectronics' and Arm's own licenses.
+The original code and documentation in this project are released under the [MIT License](LICENSE).
+
+The MIT License does **not** replace the licenses of third-party files:
+
+| Component | License |
+|---|---|
+| `Drivers/STM32G4xx_HAL_Driver/` | See its `LICENSE.txt` (BSD-3-Clause by default) |
+| `Drivers/CMSIS/` | Apache-2.0 (see the `LICENSE.txt` files) |
+| STM32CubeMX-generated files, startup file and linker script | Copyright STMicroelectronics, under the terms in each file's header |
+
+In generated files that carry an ST header, the MIT License applies only to the code added by this project's author.
